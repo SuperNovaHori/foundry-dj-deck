@@ -1,0 +1,23 @@
+{
+  "id": "ambient-sound-groups",
+  "title": "Ambient Sound Groups (Playlist Bridge)",
+  "description": "Agrupa múltiplos AmbientSounds em grupos sincronizados, vincula Playlists (nativas ou Soundscape Adventure) e oferece uma mesa de controle com barra de tempo estilo Spotify preservando raio, Scene Levels e Muffled Effect.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "SuperNovaHori"
+    }
+  ],
+  "url": "https://github.com/SuperNovaHori/foundry-dj-deck",
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/ambient-sound-groups.css"
+  ],
+  "socket": true
+}

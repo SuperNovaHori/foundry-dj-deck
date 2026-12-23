@@ -1,0 +1,492 @@
+/* Ambient Sound Groups (Playlist Bridge) - Foundry VTT V14 */
+
+.asg-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  color: var(--color-text-primary, #f0f0e0);
+}
+
+.asg-deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.asg-deck-header .asg-scene-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.9;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.asg-deck-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.asg-new-group-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  background: rgba(29, 185, 84, 0.2);
+  border-color: rgba(29, 185, 84, 0.55);
+  cursor: pointer;
+}
+
+.asg-new-group-btn:hover {
+  background: rgba(29, 185, 84, 0.35);
+}
+
+.asg-empty {
+  padding: 20px 14px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.asg-empty p {
+  margin: 4px 0;
+}
+
+.asg-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.asg-group-card {
+  background: rgba(18, 18, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.15s ease;
+}
+
+.asg-group-card.is-playing {
+  border-color: rgba(29, 185, 84, 0.65);
+  box-shadow: 0 0 12px rgba(29, 185, 84, 0.15);
+}
+
+.asg-group-card.is-drag-over {
+  border-color: #ff9f43;
+  background: rgba(255, 159, 67, 0.12);
+  box-shadow: 0 0 14px rgba(255, 159, 67, 0.3);
+}
+
+.asg-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.asg-group-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.asg-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #666;
+  flex-shrink: 0;
+}
+
+.asg-group-card.is-playing .asg-status-dot {
+  background: #1db954;
+  box-shadow: 0 0 6px #1db954;
+}
+
+.asg-group-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asg-badge {
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.asg-badge-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  height: 22px;
+  min-height: 22px;
+  cursor: pointer;
+}
+
+.asg-badge-btn:hover,
+.asg-badge-btn.is-open {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.asg-chevron {
+  font-size: 0.65rem;
+  opacity: 0.75;
+}
+
+.asg-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.asg-icon-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.asg-icon-btn.is-active {
+  background: rgba(29, 185, 84, 0.25);
+  border-color: #1db954;
+  color: #1db954;
+}
+
+.asg-danger-btn:hover {
+  background: rgba(231, 76, 60, 0.25);
+  border-color: rgba(231, 76, 60, 0.7);
+  color: #ff6b6b;
+}
+
+/* Collapsible member list inside DJ Deck card */
+.asg-members-panel {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.asg-members-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.asg-member-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.asg-member-focus {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: left;
+  font-size: 0.8rem;
+  padding: 2px 4px;
+  height: auto;
+  cursor: pointer;
+}
+
+.asg-member-focus span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asg-member-focus:hover {
+  color: #ff9f43;
+}
+
+.asg-member-remove {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+}
+
+.asg-member-remove:hover {
+  color: #ff6b6b;
+  border-color: rgba(231, 76, 60, 0.5);
+  background: rgba(231, 76, 60, 0.15);
+}
+
+.asg-drop-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  opacity: 0.72;
+  font-style: italic;
+  text-align: center;
+  padding: 4px 6px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 5px;
+}
+
+.asg-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.asg-row label {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  font-weight: 600;
+}
+
+.asg-row select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Spotify-style timeline */
+.asg-timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.asg-time {
+  font-family: monospace;
+  font-size: 0.78rem;
+  min-width: 38px;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.asg-scrubber {
+  flex: 1;
+  cursor: pointer;
+  accent-color: #1db954;
+  height: 6px;
+}
+
+/* Transport + Volume bar */
+.asg-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.asg-transport {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.asg-play-btn {
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(29, 185, 84, 0.22);
+  border-color: rgba(29, 185, 84, 0.6);
+  cursor: pointer;
+}
+
+.asg-play-btn:hover {
+  background: rgba(29, 185, 84, 0.4);
+}
+
+.asg-volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  max-width: 215px;
+}
+
+.asg-volume-wrap.is-disabled .asg-volume-slider {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.asg-vol-mode-btn {
+  height: 24px;
+  padding: 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.asg-vol-mode-btn.asg-vol-mode-relative {
+  background: rgba(29, 185, 84, 0.2);
+  border-color: rgba(29, 185, 84, 0.55);
+  color: #5ee68a;
+}
+
+.asg-vol-mode-btn.asg-vol-mode-uniform {
+  background: rgba(255, 159, 67, 0.2);
+  border-color: rgba(255, 159, 67, 0.55);
+  color: #ffbe76;
+}
+
+.asg-vol-mode-btn.asg-vol-mode-disabled {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.asg-volume-slider {
+  flex: 1;
+  cursor: pointer;
+  accent-color: #ff9f43;
+}
+
+.asg-volume-label {
+  font-family: monospace;
+  font-size: 0.75rem;
+  min-width: 32px;
+  text-align: right;
+  opacity: 0.85;
+}
+
+/* Fieldset injected in AmbientSoundConfig */
+.asg-config-fieldset {
+  margin-top: 8px;
+  border-color: rgba(29, 185, 84, 0.35);
+}
+
+.asg-config-fieldset legend {
+  font-weight: 600;
+}
+
+/* Collapsible group sections inside Foundry V14 Ambient Sounds Placeables Sidebar */
+.asg-sidebar-groups-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.asg-sidebar-group {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.asg-sidebar-group.is-ungrouped {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.asg-sidebar-group.is-drag-over {
+  border-color: #ff9f43;
+  background: rgba(255, 159, 67, 0.14);
+}
+
+.asg-sidebar-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.05);
+  list-style: none;
+}
+
+.asg-sidebar-group-header::-webkit-details-marker {
+  display: none;
+}
+
+.asg-sidebar-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asg-sidebar-group-count {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  opacity: 0.85;
+}
+
+.asg-sidebar-group-list {
+  list-style: none;
+  margin: 0;
+  padding: 3px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

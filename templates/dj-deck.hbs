@@ -1,0 +1,177 @@
+<div class="asg-deck">
+  <header class="asg-deck-header">
+    <div class="asg-scene-title">
+      <i class="fa-solid fa-sliders"></i>
+      <span>Cena: {{sceneName}}</span>
+    </div>
+    <div class="asg-deck-header-actions">
+      <button type="button" class="asg-new-group-btn" data-action="createGroup" data-tooltip="Criar novo grupo de AmbientSounds">
+        <i class="fa-solid fa-plus"></i> Novo Grupo
+      </button>
+      <button type="button" class="asg-icon-btn" data-action="refreshDeck" data-tooltip="Atualizar lista de grupos">
+        <i class="fa-solid fa-rotate"></i>
+      </button>
+    </div>
+  </header>
+
+  {{#if groups.length}}
+  <div class="asg-group-list">
+    {{#each groups as |g|}}
+    <section class="asg-group-card {{#if g.playing}}is-playing{{/if}}" data-group="{{g.name}}">
+      <div class="asg-group-header">
+        <div class="asg-group-title-wrap">
+          <span class="asg-status-dot"></span>
+          <h3 class="asg-group-name" title="{{g.name}}">{{g.name}}</h3>
+          <button
+            type="button"
+            class="asg-badge asg-badge-btn {{#if g.expanded}}is-open{{/if}}"
+            data-action="toggleMembers"
+            data-group="{{g.name}}"
+            data-tooltip="Clique para expandir/recolher os AmbientSounds deste grupo"
+          >
+            <i class="fa-solid fa-volume-high"></i> {{g.count}}
+            <i class="fa-solid {{#if g.expanded}}fa-chevron-up{{else}}fa-chevron-down{{/if}} asg-chevron"></i>
+          </button>
+        </div>
+
+        <div class="asg-header-actions">
+          <button type="button" class="asg-icon-btn" data-action="addSelected" data-group="{{g.name}}" data-tooltip="Adicionar AmbientSounds selecionados no mapa/sidebar a este grupo">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+          <button type="button" class="asg-icon-btn" data-action="pingGroup" data-group="{{g.name}}" data-tooltip="Destacar fontes no mapa" {{#unless g.count}}disabled{{/unless}}>
+            <i class="fa-solid fa-crosshairs"></i>
+          </button>
+          <button type="button" class="asg-icon-btn {{#if g.allHidden}}is-active{{/if}}" data-action="toggleMuteGroup" data-group="{{g.name}}" data-tooltip="{{#if g.allHidden}}Desocultar (ativar) grupo{{else}}Ocultar (mutar) grupo{{/if}}" {{#unless g.count}}disabled{{/unless}}>
+            <i class="fa-solid {{#if g.allHidden}}fa-volume-xmark{{else}}fa-eye{{/if}}"></i>
+          </button>
+          <button type="button" class="asg-icon-btn asg-danger-btn" data-action="deleteGroup" data-group="{{g.name}}" data-tooltip="Excluir grupo (apenas desvincula os sons, sem apagar do mapa)">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Member List -->
+      {{#if g.expanded}}
+      <div class="asg-members-panel">
+        {{#if g.members.length}}
+        <ul class="asg-members-list">
+          {{#each g.members as |m|}}
+          <li class="asg-member-item">
+            <button type="button" class="asg-member-focus" data-action="focusMember" data-sound-id="{{m.id}}" data-tooltip="Localizar no mapa">
+              <i class="fa-solid {{#if m.hidden}}fa-eye-slash{{else}}fa-volume-low{{/if}}"></i>
+              <span>{{m.label}}</span>
+            </button>
+            <button type="button" class="asg-member-remove" data-action="removeMember" data-sound-id="{{m.id}}" data-tooltip="Desvincular deste grupo">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </li>
+          {{/each}}
+        </ul>
+        {{else}}
+        <p class="asg-drop-hint">Arraste um AmbientSound da sidebar para este card ou clique em <strong>+</strong> com sons selecionados.</p>
+        {{/if}}
+      </div>
+      {{else}}
+        {{#unless g.count}}
+        <p class="asg-drop-hint">Grupo vazio — arraste AmbientSounds da sidebar para cá ou clique em <strong>+</strong> com sons selecionados.</p>
+        {{/unless}}
+      {{/if}}
+
+      <!-- Playlist Selector -->
+      <div class="asg-row">
+        <label>Playlist</label>
+        <select class="asg-playlist-select" data-group="{{g.name}}">
+          <option value="">— Sem Playlist (Manual) —</option>
+          {{#each @root.playlists as |pl|}}
+          <option value="{{pl.id}}" {{#if (eq pl.id g.playlistId)}}selected{{/if}}>{{pl.name}} ({{pl.count}})</option>
+          {{/each}}
+        </select>
+      </div>
+
+      <!-- Track Selector -->
+      <div class="asg-row">
+        <label>Música</label>
+        {{#if g.tracks.length}}
+        <select class="asg-track-select" data-group="{{g.name}}">
+          <option value="">— Selecione uma faixa —</option>
+          {{#each g.tracks as |tr|}}
+          <option value="{{tr.id}}" {{#if (eq tr.id g.soundId)}}selected{{/if}}>{{tr.name}}</option>
+          {{/each}}
+        </select>
+        {{else}}
+        <span style="font-size: 0.82rem; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{g.currentTrackLabel}}">
+          {{g.currentTrackLabel}}
+        </span>
+        {{/if}}
+      </div>
+
+      <!-- Spotify-style Timeline Scrubber -->
+      <div class="asg-timeline-row">
+        <span class="asg-time asg-time-current" data-group="{{g.name}}">{{g.currentTimeFormatted}}</span>
+        <input
+          type="range"
+          class="asg-scrubber"
+          data-group="{{g.name}}"
+          min="0"
+          max="{{g.duration}}"
+          step="0.5"
+          value="{{g.currentTime}}"
+          {{#unless g.hasDuration}}disabled{{/unless}}
+        />
+        <span class="asg-time asg-time-total" data-group="{{g.name}}">{{g.durationFormatted}}</span>
+      </div>
+
+      <!-- Transport & Master Volume -->
+      <div class="asg-controls-bar">
+        <div class="asg-transport">
+          <button type="button" class="asg-icon-btn" data-action="prevTrack" data-group="{{g.name}}" data-tooltip="Faixa anterior" {{#unless g.tracks.length}}disabled{{/unless}}>
+            <i class="fa-solid fa-backward-step"></i>
+          </button>
+
+          <button type="button" class="asg-play-btn" data-action="togglePlay" data-group="{{g.name}}" data-tooltip="{{#if g.playing}}Pausar grupo{{else}}Tocar grupo{{/if}}">
+            <i class="fa-solid {{#if g.playing}}fa-pause{{else}}fa-play{{/if}}"></i>
+          </button>
+
+          <button type="button" class="asg-icon-btn" data-action="nextTrack" data-group="{{g.name}}" data-tooltip="Próxima faixa" {{#unless g.tracks.length}}disabled{{/unless}}>
+            <i class="fa-solid fa-forward-step"></i>
+          </button>
+
+          <button type="button" class="asg-icon-btn {{#if (eq g.mode 'loop')}}is-active{{/if}}" data-action="cycleMode" data-group="{{g.name}}" data-tooltip="Modo: {{g.modeLabel}}">
+            <i class="fa-solid {{g.modeIcon}}"></i>
+          </button>
+        </div>
+
+        <div class="asg-volume-wrap {{#if g.volumeDisabled}}is-disabled{{/if}}">
+          <button
+            type="button"
+            class="asg-vol-mode-btn asg-vol-mode-{{g.volumeMode}}"
+            data-action="cycleVolumeMode"
+            data-group="{{g.name}}"
+            data-tooltip="Modo de Volume: {{g.volumeModeLabel}} (clique para alternar)"
+          >
+            <i class="fa-solid {{g.volumeModeIcon}}"></i>
+            <span>{{g.volumeModeShort}}</span>
+          </button>
+          <input
+            type="range"
+            class="asg-volume-slider"
+            data-group="{{g.name}}"
+            min="0"
+            max="1"
+            step="0.05"
+            value="{{g.volume}}"
+            {{#if g.volumeDisabled}}disabled{{/if}}
+          />
+          <span class="asg-volume-label">{{#if g.volumeDisabled}}OFF{{else}}{{g.volumePercent}}%{{/if}}</span>
+        </div>
+      </div>
+    </section>
+    {{/each}}
+  </div>
+  {{else}}
+  <div class="asg-empty">
+    <p><i class="fa-solid fa-circle-info"></i> <strong>Nenhum grupo de AmbientSound nesta cena.</strong></p>
+    <p>Clique em <strong>+ Novo Grupo</strong> acima e arraste os AmbientSounds da sidebar para dentro do grupo (ou selecione vários no mapa e clique em <strong>+</strong>).</p>
+  </div>
+  {{/if}}
+</div>
