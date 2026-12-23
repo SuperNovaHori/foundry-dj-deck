@@ -155,6 +155,7 @@ export class AmbientSoundGroupManager {
         soundId: "",
         trackPath: "",
         playing: false,
+        locked: false,
         mode: PLAYBACK_MODES.SEQUENTIAL,
         volumeMode: VOLUME_MODES.RELATIVE,
         volume: 1,
@@ -209,6 +210,8 @@ export class AmbientSoundGroupManager {
 
     await this.createGroup(groupName, scene);
     const state = this.getGroupState(groupName, scene);
+    const lockStatus = this.getGroupLockStatus(groupName, scene);
+    const shouldInheritLock = lockStatus.total > 0 ? lockStatus.allLocked : Boolean(state.locked);
     const hasConfiguredAudio = Boolean(state.trackPath);
 
     const updates = uniqueIds.map((id) => {
@@ -227,6 +230,10 @@ export class AmbientSoundGroupManager {
         patch.path = state.trackPath;
         patch.repeat = state.mode === PLAYBACK_MODES.LOOP;
         patch.hidden = !state.playing;
+      }
+
+      if (shouldInheritLock) {
+        patch.locked = true;
       }
 
       if (state.volumeMode === VOLUME_MODES.RELATIVE) {
@@ -293,6 +300,7 @@ export class AmbientSoundGroupManager {
       soundId: saved.soundId ?? "",
       trackPath: saved.trackPath ?? firstDoc?.path ?? "",
       playing: saved.playing ?? (docs.length > 0 && docs.some((d) => !d.hidden && Boolean(d.path))),
+      locked: saved.locked ?? (docs.length > 0 && docs.every((d) => Boolean(d.locked))),
       mode: saved.mode ?? PLAYBACK_MODES.SEQUENTIAL,
       volumeMode,
       volume: Number.isFinite(saved.volume) ? clampVolume(saved.volume) : 1,
@@ -683,9 +691,20 @@ export class AmbientSoundGroupManager {
 
     const state = this.getGroupState(groupName, doc.parent);
 
-    // If the sound was just assigned to a group via AmbientSoundConfig, ensure baseVolume is initialized
+    // If the sound was just assigned to a group via AmbientSoundConfig, inherit group lock if fully locked
     const groupChanged = Boolean(changes?.flags?.[MODULE_ID] && "group" in changes.flags[MODULE_ID]);
     const volumeChanged = "volume" in changes;
+
+    if (groupChanged && !("locked" in changes)) {
+      const otherDocs = this.getGroupDocuments(groupName, doc.parent).filter((d) => d.id !== doc.id);
+      const groupIsLocked =
+        otherDocs.length > 0 ? otherDocs.every((d) => Boolean(d.locked)) : Boolean(state.locked);
+      if (groupIsLocked && !doc.locked) {
+        await this._runInternalVolumeUpdate([doc.id], async () => {
+          await doc.update({ locked: true });
+        });
+      }
+    }
 
     if (!volumeChanged && !groupChanged) return;
 
@@ -702,6 +721,51 @@ export class AmbientSoundGroupManager {
         await doc.setFlag(MODULE_ID, "baseVolume", clampVolume(doc.volume));
       });
     }
+  }
+
+  /**
+   * Compute live lock status across all AmbientSounds in a group.
+   * @param {string} groupName
+   * @param {Scene} [scene=canvas.scene]
+   */
+  getGroupLockStatus(groupName, scene = canvas?.scene) {
+    const docs = this.getGroupDocuments(groupName, scene);
+    const total = docs.length;
+    if (total === 0) {
+      const savedLocked = Boolean(this.getGroupState(groupName, scene).locked);
+      return {
+        total: 0,
+        lockedCount: 0,
+        allLocked: savedLocked,
+        anyLocked: savedLocked,
+        mixed: false
+      };
+    }
+
+    const lockedCount = docs.filter((d) => Boolean(d.locked)).length;
+    const allLocked = lockedCount === total;
+    const anyLocked = lockedCount > 0;
+    return {
+      total,
+      lockedCount,
+      allLocked,
+      anyLocked,
+      mixed: anyLocked && !allLocked
+    };
+  }
+
+  /**
+   * Toggle lock state for all AmbientSounds in a group.
+   * If ANY sound in the group is locked (including mixed state), unlocks all; otherwise locks all.
+   * @param {string} groupName
+   */
+  async toggleLockGroup(groupName) {
+    if (!game.user.isGM || !canvas?.scene || !groupName) return;
+    const status = this.getGroupLockStatus(groupName);
+    const targetLocked = !status.anyLocked;
+
+    await this.setGroupState(groupName, { locked: targetLocked });
+    await this._updateGroupDocuments(groupName, { locked: targetLocked });
   }
 
   /**

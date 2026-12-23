@@ -185,6 +185,18 @@
   color: #1db954;
 }
 
+.asg-icon-btn.is-locked {
+  background: rgba(255, 193, 7, 0.22);
+  border-color: rgba(255, 193, 7, 0.7);
+  color: #ffd54f;
+}
+
+.asg-icon-btn.is-lock-mixed {
+  background: rgba(255, 159, 67, 0.16);
+  border: 1px dashed rgba(255, 159, 67, 0.8);
+  color: #ff9f43;
+}
+
 .asg-danger-btn:hover {
   background: rgba(231, 76, 60, 0.25);
   border-color: rgba(231, 76, 60, 0.7);
@@ -244,6 +256,13 @@
 
 .asg-member-focus:hover {
   color: #ff9f43;
+}
+
+.asg-member-lock-icon {
+  font-size: 0.7rem;
+  color: #ffd54f;
+  opacity: 0.85;
+  flex-shrink: 0;
 }
 
 .asg-member-remove {

@@ -41,6 +41,9 @@
           <button type="button" class="asg-icon-btn" data-action="pingGroup" data-group="{{g.name}}" data-tooltip="Destacar fontes no mapa" {{#unless g.count}}disabled{{/unless}}>
             <i class="fa-solid fa-crosshairs"></i>
           </button>
+          <button type="button" class="asg-icon-btn {{#if g.lockMixed}}is-lock-mixed{{else if g.allLocked}}is-locked{{/if}}" data-action="toggleLockGroup" data-group="{{g.name}}" data-tooltip="{{g.lockTooltip}}">
+            <i class="fa-solid {{#if g.anyLocked}}fa-lock{{else}}fa-lock-open{{/if}}"></i>
+          </button>
           <button type="button" class="asg-icon-btn {{#if g.allHidden}}is-active{{/if}}" data-action="toggleMuteGroup" data-group="{{g.name}}" data-tooltip="{{#if g.allHidden}}Desocultar (ativar) grupo{{else}}Ocultar (mutar) grupo{{/if}}" {{#unless g.count}}disabled{{/unless}}>
             <i class="fa-solid {{#if g.allHidden}}fa-volume-xmark{{else}}fa-eye{{/if}}"></i>
           </button>
@@ -60,6 +63,7 @@
             <button type="button" class="asg-member-focus" data-action="focusMember" data-sound-id="{{m.id}}" data-tooltip="Localizar no mapa">
               <i class="fa-solid {{#if m.hidden}}fa-eye-slash{{else}}fa-volume-low{{/if}}"></i>
               <span>{{m.label}}</span>
+              {{#if m.locked}}<i class="fa-solid fa-lock asg-member-lock-icon" data-tooltip="Travado no mapa"></i>{{/if}}
             </button>
             <button type="button" class="asg-member-remove" data-action="removeMember" data-sound-id="{{m.id}}" data-tooltip="Desvincular deste grupo">
               <i class="fa-solid fa-xmark"></i>

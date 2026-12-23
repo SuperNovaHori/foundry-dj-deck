@@ -27,6 +27,7 @@ export class AmbientSoundGroupsApp extends HandlebarsApplicationMixin(Applicatio
       focusMember: AmbientSoundGroupsApp._onFocusMember,
       removeMember: AmbientSoundGroupsApp._onRemoveMember,
       pingGroup: AmbientSoundGroupsApp._onPingGroup,
+      toggleLockGroup: AmbientSoundGroupsApp._onToggleLockGroup,
       toggleMuteGroup: AmbientSoundGroupsApp._onToggleMuteGroup,
       deleteGroup: AmbientSoundGroupsApp._onDeleteGroup,
       prevTrack: AmbientSoundGroupsApp._onPrevTrack,
@@ -76,10 +77,22 @@ export class AmbientSoundGroupsApp extends HandlebarsApplicationMixin(Applicatio
       const members = docs.map((d) => ({
         id: d.id,
         hidden: Boolean(d.hidden),
+        locked: Boolean(d.locked),
         label:
           d.name?.trim() ||
           (d.path ? decodeURIComponent(d.path.split("/").pop() ?? d.path) : `AmbientSound (${d.id.slice(0, 6)})`)
       }));
+
+      const lockStatus = this.manager.getGroupLockStatus(name, scene);
+      let lockTooltip = "Travar todos os AmbientSounds do grupo no mapa";
+      if (lockStatus.mixed) {
+        lockTooltip = `Misto (${lockStatus.lockedCount}/${lockStatus.total} travados) — clique para destravar todos`;
+      } else if (lockStatus.allLocked) {
+        lockTooltip =
+          lockStatus.total > 0
+            ? `Grupo travado (${lockStatus.total}/${lockStatus.total}) — clique para destravar todos`
+            : "Grupo configurado como travado — novos sons herdarão o Lock (clique para destravar)";
+      }
 
       const duration = this.manager.getGroupDuration(name);
       const currentTime = this.manager.getGroupCurrentTime(name);
@@ -96,6 +109,10 @@ export class AmbientSoundGroupsApp extends HandlebarsApplicationMixin(Applicatio
         expanded: this._expandedGroups.has(name),
         members,
         allHidden: docs.length > 0 && docs.every((d) => d.hidden),
+        allLocked: lockStatus.allLocked,
+        anyLocked: lockStatus.anyLocked,
+        lockMixed: lockStatus.mixed,
+        lockTooltip,
         playlistId: state.playlistId,
         soundId: state.soundId,
         tracks,
@@ -353,6 +370,11 @@ export class AmbientSoundGroupsApp extends HandlebarsApplicationMixin(Applicatio
 
   static _onPingGroup(event, target) {
     this.manager.pingGroup(target.dataset.group);
+  }
+
+  static async _onToggleLockGroup(event, target) {
+    await this.manager.toggleLockGroup(target.dataset.group);
+    this.render();
   }
 
   static async _onToggleMuteGroup(event, target) {
